@@ -180,7 +180,7 @@ else
 fi
 for d in estate/facts estate/references; do mkdir -p "$MEMORY_ROOT/$d"; done
 if [ "$SECTION" = yes ]; then
-  for d in requests references patterns episodes facts; do mkdir -p "$MEMORY_ROOT/projects/$PROJECT/$d"; done
+  for d in requests references patterns episodes drafts facts; do mkdir -p "$MEMORY_ROOT/projects/$PROJECT/$d"; done
 fi
 write_new "$MEMORY_ROOT/README.md" <<'EOF'
 # My memory
@@ -224,7 +224,8 @@ step "Done"
 say "Start Claude Code here and type:  /mcp__${SERVER}__start-with-memory"
 say "It recalls your memory for this project before planning (empty at first: it says so)."
 say "When you correct the agent, ask it to draft an episode; review the file under"
-say "  $MEMORY_ROOT/projects/$PROJECT/episodes/  and keep, edit or delete it."
+say "  $MEMORY_ROOT/projects/$PROJECT/drafts/  and keep, edit or delete it."
+say "Kept drafts move into 'episodes/', with 'facts/' and 'patterns/' beside it."
 say ""
 say "To remove it from this project, run here:  claude mcp remove $SERVER"
 say "The jar in $PENSTOCK_HOME is shared by every project you set up; delete it once none uses it. Your memory root stays."
