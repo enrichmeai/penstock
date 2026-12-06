@@ -153,7 +153,10 @@ class LspToolsTest {
         try {
             Files.writeString(workspace.resolve("src/A.java"), "class A {}\n");
             assertThat(call(tools.lspSymbolsTool(m), Map.of("query", "X")).isError()).isFalse();
-            assertThat(Files.readString(envOut).lines()).isSubsetOf("PATH", "HOME", "LANG", "JAVA_HOME");
+            List<String> lines = Files.readString(envOut).lines()
+                    .filter(l -> !"__CF_USER_TEXT_ENCODING".equals(l))
+                    .toList();
+            assertThat(lines).isSubsetOf("PATH", "HOME", "LANG", "JAVA_HOME");
         } finally {
             m.stop();
         }

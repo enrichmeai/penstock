@@ -285,10 +285,7 @@ troubleshooting.
 
 ## Start in one command
 
-The release workflow attaches `start.sh` to every release from the first one after v0.5.2 (#147); v0.5.2
-does not carry it, so until that release the command below fails. Before then, clone this repository and,
-from your project's folder, run `sh /path/to/penstock/scripts/start.sh` (the script names the project
-after the folder it runs in).
+The release workflow attaches `start.sh` to every release from the first one after v0.5.2 (#147).
 
 From inside the project you work on, with Java 21 and [Claude Code](https://code.claude.com) installed:
 
