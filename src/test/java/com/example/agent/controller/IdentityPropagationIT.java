@@ -143,6 +143,11 @@ class IdentityPropagationIT {
                 .andExpect(request().asyncStarted())
                 .andReturn();
 
+        // Let the emitter finish on the agent-sse executor before dispatching.
+        // Dispatching while it is still sending races the executor's writes
+        // against the dispatch (flaky "Failed to send" under suite load, #208).
+        async.getAsyncResult(10_000);
+
         MvcResult result = mvc.perform(asyncDispatch(async))
                 .andExpect(status().isOk())
                 .andReturn();
