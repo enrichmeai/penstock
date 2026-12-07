@@ -77,13 +77,15 @@ if [ -d "$root/projects" ]; then
     layout=sectioned
     [ -d "$root/estate" ] || { echo "memory-publish.sh: $root is sectioned but has no estate/" >&2; exit 64; }
     plan=""
+    # the projects the root's memory.yaml declares, else the closed list: the rule check-cards.sh applies (#112)
+    known_projects=$(python3 "$tooldir/scripts/lib/memory_projects.py" names "$root/memory.yaml") \
+        || { echo "memory-publish.sh: cannot read the projects declared in $root/memory.yaml" >&2; exit 64; }
     for sec in "$root/estate" "$root"/projects/*; do
         [ -d "$sec" ] || continue
         rel=${sec#"$root"/}
-        case "$rel" in
-            estate|projects/penstock|projects/cistern|projects/valuedocs|projects/site) ;;
-            *) echo "memory-publish.sh: $rel is not a known section; check-cards.sh fails it too" >&2; exit 64 ;;
-        esac
+        if [ "$rel" != estate ] && ! printf '%s\n' "$known_projects" | grep -qxF "${rel#projects/}"; then
+            echo "memory-publish.sh: $rel is not a known section; check-cards.sh fails it too" >&2; exit 64
+        fi
         for kind in requests references patterns episodes facts; do
             [ -d "$sec/$kind" ] && plan="$plan/memory/$rel/$kind/ $rel/$kind
 "
