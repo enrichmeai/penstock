@@ -131,6 +131,9 @@ class PerUserGatewayKeyIT {
                         .content("{\"message\":\"hi\"}"))
                 .andExpect(request().asyncStarted())
                 .andReturn();
+        // Let the emitter finish on the SSE executor before dispatching (#172):
+        // MockHttpServletResponse is not thread-safe.
+        async.getAsyncResult(10_000);
         mvc.perform(asyncDispatch(async)).andExpect(status().isOk());
 
         RecordedRequest seenByGateway = GATEWAY.takeRequest(5, TimeUnit.SECONDS);
