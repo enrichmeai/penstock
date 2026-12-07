@@ -1,5 +1,6 @@
 package com.example.agent.controller;
 
+import com.example.agent.config.SafeMessage;
 import com.example.agent.config.AgentMetrics;
 import com.example.agent.config.CurrentUser;
 import com.example.agent.config.RequestIdFilter;
@@ -125,6 +126,19 @@ public class AgentController {
      *
      * Client consumes with fetch() + ReadableStream (EventSource can't do POST).
      */
+    /**
+     * The body of an SSE {@code error} event: the same hygiene the REST advice applies. The exception's
+     * message reaches the client only when its class is {@link SafeMessage}; otherwise a fixed text.
+     * The request id lets the client quote the failure; the full detail stays in the server log.
+     */
+    static Map<String, String> errorPayload(Throwable ex, String requestId) {
+        boolean safe = ex.getClass().isAnnotationPresent(SafeMessage.class) && ex.getMessage() != null;
+        Map<String, String> body = new java.util.LinkedHashMap<>();
+        body.put("error", safe ? ex.getMessage() : "Internal error.");
+        if (requestId != null) body.put("requestId", requestId);
+        return body;
+    }
+
     @PostMapping(path = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatStream(@Valid @RequestBody ChatRequest req,
                                  @RequestAttribute(name = RequestIdFilter.REQUEST_ID_ATTRIBUTE, required = false)
@@ -138,7 +152,8 @@ public class AgentController {
                     : agent.requireSession(req.sessionId());
         } catch (RuntimeException ex) {
             try {
-                emitter.send(SseEmitter.event().name("error").data(Map.of("error", ex.getMessage())));
+                log.warn("[{}] SSE session lookup failed", requestId, ex);
+                emitter.send(SseEmitter.event().name("error").data(errorPayload(ex, requestId)));
                 emitter.complete();
             } catch (IOException ignore) {}
             return emitter;
@@ -186,8 +201,7 @@ public class AgentController {
             } catch (Exception e) {
                 log.warn("SSE stream failed", e);
                 try {
-                    emitter.send(SseEmitter.event().name("error")
-                            .data(Map.of("error", e.getMessage() == null ? e.toString() : e.getMessage())));
+                    emitter.send(SseEmitter.event().name("error").data(errorPayload(e, requestId)));
                 } catch (IOException ignore) {}
                 emitter.completeWithError(e);
             } finally {
