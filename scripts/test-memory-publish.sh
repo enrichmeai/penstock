@@ -115,6 +115,10 @@ else fail "flag passthrough (exit $rc)"; cat "$T/passthrough/calls"; fi
 run unknownproj sh scripts/memory-publish.sh --root scripts/test/cards/sectioned/unknown-project; rc=$?
 [ $rc -ne 0 ] && [ "$(calls unknownproj '^sync')" -eq 0 ] && pass "an unknown project folder stops the publish before any sync" || fail "unknown project (exit $rc)"
 
+run declaredproj sh scripts/memory-publish.sh --root scripts/test/cards/sectioned/declared; rc=$?
+[ $rc -eq 0 ] && grep -q "^sync .*/memory/projects/oss-lib/" "$T/declaredproj/calls" \
+    && pass "a project the root's memory.yaml declares is published under its own name" || { fail "declared project (exit $rc)"; cat "$T/declaredproj/out" "$T/declaredproj/calls"; }
+
 run emptyproj sh scripts/memory-publish.sh --root scripts/test/cards/sectioned/empty-projects; rc=$?
 [ $rc -ne 0 ] && [ "$(calls emptyproj '^sync')" -eq 0 ] && pass "a sectioned root with nothing in it is not published" || fail "empty projects (exit $rc)"
 
